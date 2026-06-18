@@ -1,26 +1,7 @@
 import bpy
+from bpy.types import Operator
+from .ui import side_panel, addon_settings
 
-# ─────────────────────────────────────────────
-#  Panel
-# ─────────────────────────────────────────────
-
-class RENDERLAMP_PT_Panel(bpy.types.Panel):
-    bl_label       = "RenderLamp"
-    bl_idname      = "RENDERLAMP_PT_panel"
-    bl_space_type  = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category    = "RenderLamp"
-
-    def draw(self, context: bpy.types.Context) -> None:
-        layout = self.layout
-        layout.label(text="RenderLamp is ready!", icon="RENDER_STILL")
-        layout.separator()
-        layout.operator("renderlamp.hello", icon="CONSOLE")
-
-
-# ─────────────────────────────────────────────
-#  Operator
-# ─────────────────────────────────────────────
 
 class RENDERLAMP_OT_Hello(bpy.types.Operator):
     bl_idname  = "renderlamp.hello"
@@ -32,13 +13,32 @@ class RENDERLAMP_OT_Hello(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class RENDERLAMP_OT_Preferences(Operator):
+    bl_idname = "renderlamp.open_prefs"
+    bl_label = "Add-on Preferences"
+
+    def execute(self, context):
+        preferences = context.preferences
+        addon_prefs = preferences.addons[__package__].preferences
+
+        info = "Path: {:s}, ".format(
+            addon_prefs.filepath
+        )
+        self.report({'INFO'}, info)
+        print(info)
+
+        return {'FINISHED'}
+
+
 # ─────────────────────────────────────────────
 #  Register / Unregister
 # ─────────────────────────────────────────────
 
 _CLASSES = (
-    RENDERLAMP_PT_Panel,
+    side_panel.RENDERLAMP_PT_Panel,
+    addon_settings.RENDERLAMP_Preferences,
     RENDERLAMP_OT_Hello,
+    RENDERLAMP_OT_Preferences,
 )
 
 
